@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: fnf-online-server
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: OWNER_NAME
+        value: TuNombre   # cambia esto por tu usuario (sera el OWNER/admin)

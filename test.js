@@ -42,7 +42,7 @@ class C {
     await a.poll([{ t: 'friends_list' }]); const fl = await a.wait('friends'); assert(fl.list.length === 1 && fl.list[0].name === 'Bobby', 'amistad');
     await a.poll([{ t: 'chat_send', to: 'Bobby', text: 'hola' }]); const cm = await b.wait('chat_msg'); assert(cm.msg.text === 'hola', 'chat privado');
     // sala privada
-    await a.poll([{ t: 'leave' }, { t: 'create_room', rules: { sudden: true } }]); const rc = await a.wait('room_created');
+    await a.poll([{ t: 'leave' }, { t: 'create_room', rules: { sudden: true } }]); const rc = await a.wait('room_created'); assert(/^[A-Z0-9]{5}$/.test(rc.code), 'codigo de 5 caracteres');
     await b.poll([{ t: 'leave' }, { t: 'join_room', code: rc.code }]); const lob = await a.wait('lobby'); assert(lob.players.length === 2, 'sala privada lobby');
     await a.poll([{ t: 'start_room' }]); const pm = await b.wait('match'); assert(pm && pm.rules.sudden && pm.ranked === false, 'start_room con reglas');
     // admin

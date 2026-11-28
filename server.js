@@ -301,7 +301,8 @@ function endMatch(m, why) {
 }
 
 /* ------------------------------------------------------------------ salas privadas */
-function newCode() { let c; do { c = String(Math.floor(1000 + Math.random() * 9000)); } while (rooms.has(c)); return c; }
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin 0/O/1/I para no confundir
+function newCode() { let c; do { c = ''; for (let i = 0; i < 5; i++) c += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)]; } while (rooms.has(c)); return c; }
 function roomPlayers(r) { return r.players.map((p) => p.name); }
 function broadcastLobby(r) {
   const names = roomPlayers(r);
@@ -377,8 +378,8 @@ function handle(s, msg) {
     /* salas */
     case 'create_room': {
       leaveEverything(s, 'newroom');
-      let code = String(msg.code || '');
-      if (!/^\d{4}$/.test(code) || rooms.has(code)) code = newCode();
+      let code = String(msg.code || '').toUpperCase();
+      if (!/^[A-Z0-9]{5}$/.test(code) || rooms.has(code)) code = newCode();
       const rules = { sudden: !!(msg.rules && msg.rules.sudden), fast: !!(msg.rules && msg.rules.fast), sick: !!(msg.rules && msg.rules.sick) };
       const r = { code, host: s, players: [s], rules };
       rooms.set(code, r); s.room = r;
@@ -387,7 +388,7 @@ function handle(s, msg) {
     }
     case 'join_room': case 'join_friend': {
       let r = null;
-      if (msg.t === 'join_room') r = rooms.get(String(msg.code || ''));
+      if (msg.t === 'join_room') r = rooms.get(String(msg.code || '').toUpperCase());
       else { const f = sessOf(msg.name); const fa = f && f.acc; if (!f || !f.room) return push(s, { t: 'error', code: 'room', msg: 'that friend has no open room' }); if (fa.noJoin) return push(s, { t: 'error', code: 'room', msg: 'that friend turned off joining' }); r = f.room; }
       if (!r) return push(s, { t: 'error', code: 'room', msg: 'room not found. check the code!' });
       if (r.host === s || r.players.includes(s)) return broadcastLobby(r);
